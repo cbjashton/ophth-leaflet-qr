@@ -146,7 +146,7 @@ ul.az li.lh:first-child{padding-top:0}
 .azidx[hidden]{display:none}
 .azidx button{border:0;background:none;color:var(--accent);font:700 .74rem/1 var(--sans);width:22px;height:clamp(14px,2.6vh,20px);padding:0;cursor:pointer;border-radius:6px}
 .azidx button.on{background:var(--accent);color:var(--surface)}
-body.hasidx #list{margin-right:12px}
+body.hasidx #list{margin-right:16px}
 .row{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;text-align:left;background:none;border:0;padding:13px 4px 13px 14px;cursor:pointer}
 .row:active{background:var(--accent-soft)}
 .row .t{font-weight:700;font-size:1.02rem;min-width:0;overflow-wrap:anywhere}
@@ -643,7 +643,9 @@ function fillRecent(show){
   if(items.length){const kids=[...box.children],tops=[...new Set(kids.map(k=>k.offsetTop))].sort((a,b)=>a-b);
     if(tops.length>2){const cut=kids.findIndex(k=>k.offsetTop>=tops[2]);kids.slice(cut).forEach(k=>k.remove())}}
 }
-addEventListener("resize",()=>{if(!$("recentWrap").hidden)render()});
+/* phones fire "resize" while scrolling (the address bar shrinks and grows): only re-fit Recent, and only when the width changes */
+let recentW=innerWidth;
+addEventListener("resize",()=>{if(innerWidth===recentW)return;recentW=innerWidth;if(!$("recentWrap").hidden)fillRecent(true)});
 
 /* ---------- welcome cards: shown once per phone ---------- */
 const TOUR=[
@@ -677,11 +679,14 @@ function idxVis(){const nav=$("azIdx"),r=$("list").getBoundingClientRect();
 addEventListener("scroll",idxVis,{passive:true});addEventListener("resize",idxVis);
 function jumpTo(L){const h=$("az-"+L);if(!h)return;h.scrollIntoView({block:"start"});
   const b=$("azIdx").querySelector(`[data-l="${L}"]`);if(b){$("azIdx").querySelectorAll(".on").forEach(x=>x.classList.remove("on"));b.classList.add("on")}}
-(()=>{const nav=$("azIdx");let down=false;
-  const at=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);if(t&&t.dataset&&t.dataset.l)jumpTo(t.dataset.l)};
-  nav.addEventListener("pointerdown",e=>{down=true;nav.setPointerCapture(e.pointerId);at(e);e.preventDefault()});
-  nav.addEventListener("pointermove",e=>{if(down)at(e)});
-  const up=()=>{down=false;setTimeout(()=>nav.querySelectorAll(".on").forEach(x=>x.classList.remove("on")),600)};
+(()=>{const nav=$("azIdx");let down=false,moved=false,y0=0,last="";
+  const letterAt=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);return t&&t.dataset&&t.dataset.l||""};
+  nav.addEventListener("pointerdown",e=>{const L=letterAt(e);if(!L)return;   /* only a touch on a letter counts */
+    down=true;moved=false;y0=e.clientY;last=L;nav.setPointerCapture(e.pointerId);e.preventDefault()});
+  nav.addEventListener("pointermove",e=>{if(!down)return;if(Math.abs(e.clientY-y0)>6)moved=true;
+    if(moved){const L=letterAt(e);if(L&&L!==last){last=L;jumpTo(L)}}});
+  const up=e=>{if(down&&e.type==="pointerup")jumpTo(last);down=false;
+    setTimeout(()=>nav.querySelectorAll(".on").forEach(x=>x.classList.remove("on")),600)};
   nav.addEventListener("pointerup",up);nav.addEventListener("pointercancel",up);
   nav.addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(b&&e.detail===0)jumpTo(b.dataset.l)});   /* keyboard */
 })();
