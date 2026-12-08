@@ -14,9 +14,16 @@ for l in data["leaflets"]:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (EyeLeaflets link check)"})
         with urllib.request.urlopen(req, timeout=40) as r:
             body = r.read(); status = str(r.status); kind = r.headers.get("Content-Type", "")
+        first = ""
         if not body.startswith(b"%PDF"):
-            note = "NOT A PDF"
-        else:
+            page = body.decode("utf-8", "ignore")
+            heads = " ".join(re.findall(r"<(?:title|h1)[^>]*>(.*?)</(?:title|h1)>", page, re.S | re.I)).lower()
+            heads = re.sub(r"<[^>]+>|&[a-z#0-9]+;", " ", heads); heads = re.sub(r"\s+", " ", heads)
+            w = words(title); found = [x for x in w if x in heads or x.rstrip("s") in heads]
+            score = len(found) / len(w) if w else 1.0
+            if score < 0.6: note = "WEB PAGE HEADING DIFFERS: " + heads[:120]
+            else: print("     web page heading: " + heads.strip()[:120], flush=True)
+        if body.startswith(b"%PDF"):
             with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as f:
                 f.write(body); fn = f.name
             text = subprocess.run(["pdftotext", "-l", "3", fn, "-"], capture_output=True, text=True).stdout.lower()
