@@ -172,6 +172,13 @@ async def main():
         check("Paediatrics filter includes the pre-dilation drops and the red reflex",
               "Cyclopentolate eye drops for pre-dilation" in t and "The red reflex" in t)
         await pg.click("#specClear")
+        for f, should in [("Vitreoretinal", True), ("Cataract", True), ("Cornea", False)]:
+            await pg.click("#specBtn"); await pg.locator("#specGrid .specopt", has_text=f).first.click()
+            await pg.keyboard.press("Escape"); await pg.wait_for_timeout(150)
+            has = "Endophthalmitis" in await pg.locator("#list .row .t").all_inner_texts()
+            check(f"Endophthalmitis {'under' if should else 'not under'} {f}", has == should)
+            await pg.click("#specClear")
+        check("Tab renamed 'Treatments'", (await pg.locator('#tabs .tab[data-k="medicines"]').inner_text()).strip() == "Treatments")
         check("Hospital passport removed", not any("passport" in l["title"].lower() for l in LEAF))
 
         # ---------- recent, text size, sideways scroll ----------

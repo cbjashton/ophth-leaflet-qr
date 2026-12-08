@@ -296,7 +296,7 @@ a.b2{text-decoration:none;color:inherit;text-align:center}
     <button class="tab" role="tab" data-k="all">All</button>
     <button class="tab" role="tab" data-k="condition">Conditions</button>
     <button class="tab" role="tab" data-k="surgery">Surgery</button>
-    <button class="tab" role="tab" data-k="medicines">Drops &amp; lenses</button>
+    <button class="tab" role="tab" data-k="medicines">Treatments</button>
     <button class="tab" role="tab" data-k="visit">Tests &amp; visits</button>
   </div>
   <div class="filters">
@@ -450,7 +450,7 @@ const TAGS=["Cataract","Cornea","Glaucoma","Medical retina","Vitreoretinal","Ocu
 /* older names, so leaflets staff added themselves keep their subspecialty */
 const PAEDS="Paediatrics";
 const OLD_TAGS={"Paeds, strabismus & neuro":"Strabismus & neuro","Cornea & external eye":"Cornea","Anaesthesia & surgery":"Before & after surgery","General":"Other"};
-const KINDS={condition:"Condition",surgery:"Surgery & treatment",medicines:"Drops & lenses",visit:"Tests & visits"};
+const KINDS={condition:"Condition",surgery:"Surgery & treatment",medicines:"Treatments",visit:"Tests & visits"};
 const $=id=>document.getElementById(id);
 
 /* ---------- per-phone storage ---------- */
@@ -799,7 +799,7 @@ function fmtDate(s){s=String(s||"").slice(0,10);const d=new Date(s+"T12:00:00");
 
 /* ---------- subspecialty panel (choose one or more) ---------- */
 let tabPool=[];
-function groupsOf(i){const g=[i.tag||"Other"];if(i.kids&&i.tag!==PAEDS)g.push(PAEDS);return g}
+function groupsOf(i){const g=[i.tag||"Other",...(Array.isArray(i.also)?i.also:[])];if(i.kids&&!g.includes(PAEDS))g.push(PAEDS);return g}   /* "also": further subspecialties a leaflet appears under */
 function inSpecs(i){return !specs.size||groupsOf(i).some(g=>specs.has(g))}
 function specUI(){
   const n=specs.size,names=TAGS.filter(t=>specs.has(t));

@@ -85,6 +85,7 @@ Edit `leaflets.json` on GitHub (click the file, then the pencil icon). Each leaf
 - `id`: any unique short code. Don't change an existing one, or staff lose their favourite for it.
 - `kind`: `condition`, `surgery`, `medicines` or `visit` (sets the tab).
 - `tag`: one of the subspecialties listed at the top of the app's filter.
+- `also` (optional): further subspecialties the leaflet should appear under, e.g. `"also": ["Cataract"]`.
 - Change `"updated"` at the top of the file to the current date and time, e.g. `"2026-11-02T09:00"`.
 
 ### Versions for different audiences

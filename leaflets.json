@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08T16:35",
+ "updated": "2026-12-08T16:40",
  "reportForm": "https://docs.google.com/forms/d/e/1FAIpQLSdy74oCyTdTcrciLxiLcnBZl1DAJhVLKAdyo1Hg9S5BXrzHVA/viewform",
  "statsCode": "",
  "pilot": {
@@ -760,7 +760,8 @@
    "title": "Endophthalmitis",
    "url": "https://moorfields.nhs.uk/mediaLocal/jbxinlhi/endophthalmitis.pdf",
    "source": "Moorfields",
-   "tag": "Cornea",
+   "tag": "Vitreoretinal",
+   "also": ["Cataract"],
    "kind": "condition"
   },
   {
