@@ -144,15 +144,15 @@ li+li{border-top:1px solid var(--line)}
 /* A–Z letter headings */
 ul.az li.lh{display:block;font:700 1.15rem var(--sans);color:var(--muted);padding:14px 6px 0;scroll-margin-top:12px}
 ul.az li.lh:first-child{padding-top:0}
-.azidx{position:fixed;right:max(0px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;width:26px;padding:6px 0;border-radius:13px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.azidx{position:fixed;right:calc(6px + env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;width:38px;padding:10px 0;border-radius:19px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
 .azidx[hidden]{display:none}
-.azidx span{display:block;width:26px;text-align:center;color:var(--accent);font:700 .7rem/1 var(--sans);height:min(2.6vh,17px);line-height:min(2.6vh,17px)}
+.azidx span{display:block;width:38px;text-align:center;color:var(--accent);font:800 .8rem/1 var(--sans);height:min(2.8vh,19px);line-height:min(2.8vh,19px);pointer-events:none}
 .azidx span.none{opacity:.35}
-.azidx span.on{color:var(--surface);background:var(--accent);border-radius:50%;width:18px;margin:0 4px}
+.azidx span.on{color:var(--surface);background:var(--accent);border-radius:50%;width:min(2.8vh,19px);transform:scale(1.25)}
 .azidx:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .azbub{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;width:84px;height:84px;border-radius:20px;background:rgba(20,33,43,.78);color:#fff;font:800 2.6rem/84px var(--sans);text-align:center;pointer-events:none}
 .azbub[hidden]{display:none}
-body.hasidx #list{margin-right:16px}
+body.hasidx #list{margin-right:28px}
 .row{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;text-align:left;background:none;border:0;padding:13px 4px 13px 14px;cursor:pointer}
 .row:active{background:var(--accent-soft)}
 .row .t{font-weight:700;font-size:1.02rem;min-width:0;overflow-wrap:anywhere}
@@ -786,7 +786,7 @@ function render(){
   }
   if(ul.hidden||!rest.length)fillIndex(false);
   $("count").textContent=list.length+" leaflets";
-  $("ver").textContent="Shared list updated "+fmtDate(shared.updated)+".";
+  $("ver").textContent="Shared list updated "+fmtDate(shared.updated)+". App version 39.";
 }
 function fill(id,arr,u){const e=$(id);e.innerHTML="";arr.forEach(i=>e.append(i.members?groupEl(i):rowEl(i,u)));e.hidden=!arr.length}
 
