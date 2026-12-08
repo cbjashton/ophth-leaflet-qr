@@ -35,7 +35,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wrap{max-width:560px;margin:0 auto;padding-block:16px 104px;display:flex;flex-direction:column;gap:14px}
 header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-h1{font-size:1.55rem;margin:0;letter-spacing:-.01em}
+h1{font-size:1.55rem;margin:0;letter-spacing:-.01em;color:var(--accent)}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.logo{width:44px;height:44px;border-radius:11px;flex:none;box-shadow:0 1px 3px rgba(20,40,60,.18)}
 .count{font:500 .78rem var(--mono);color:var(--muted)}
 .netnote{display:block;margin-top:2px;font-size:.74rem;color:var(--muted)}
 .netnote::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#b08a2e;margin-right:5px;vertical-align:1px}
@@ -290,7 +292,7 @@ a.b2{text-decoration:none;color:inherit;text-align:center}
 <body>
 <div class="aapop" id="aaPop" role="dialog" aria-label="Text size" hidden><b>Text size</b><div class="aaseg" id="aaSeg"><button type="button" data-s="100" aria-label="Standard text">A</button><button type="button" data-s="112" aria-label="Larger text">A+</button><button type="button" data-s="125" aria-label="Largest text">A++</button></div></div>
 <div class="wrap">
-  <header><div><h1>EyeLeaflets</h1><span class="count" id="count"></span><span class="netnote" id="offline" hidden title="The patient's phone needs signal or Wi-Fi to open the leaflet">Offline · codes still work</span></div><div class="hdright"><button class="sharebtn" id="shareBtn" aria-label="Share this app with a colleague"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>Share app</button>
+  <header><div class="brand"><img class="logo" src="icon.svg" alt="" width="44" height="44"><div><h1>EyeLeaflets</h1><span class="count" id="count"></span><span class="netnote" id="offline" hidden title="The patient's phone needs signal or Wi-Fi to open the leaflet">Offline · codes still work</span></div></div><div class="hdright"><button class="sharebtn" id="shareBtn" aria-label="Share this app with a colleague"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>Share app</button>
     <div class="hdlinks"><button type="button" class="aabtn" id="aaBtn" aria-haspopup="dialog" aria-label="Text size">Aa</button><button type="button" class="suggest" id="suggest" hidden aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-4 3.5V16H4z"/></svg>Feedback</button></div></div></header>
   <div class="getapp" id="getApp" hidden>
     <img src="icon-192.png" alt="" width="40" height="40">
