@@ -1,0 +1,13 @@
+name: Pre-publish leaflet content check
+on:
+  push:
+    branches: [precheck-links]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: python3 tools/verify_leaflets.py
