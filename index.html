@@ -3012,12 +3012,17 @@ function jumpTo(L){
   const letterAtY=y=>{const kids=[...nav.children];if(!kids.length)return "";
     const a=kids[0].getBoundingClientRect(),b=kids.at(-1).getBoundingClientRect();
     const k=Math.max(0,Math.min(kids.length-1,Math.floor((y-a.top)/((b.bottom-a.top)/kids.length))));return kids[k].dataset.l};
+  const hideBub=()=>{clearTimeout(hideT);bub.hidden=true;nav.querySelectorAll(".on").forEach(x=>x.classList.remove("on"))};
   const go=y=>{const L=letterAtY(y);if(!L||L===last)return;last=L;jumpTo(L);
+    clearTimeout(hideT);hideT=setTimeout(hideBub,1200);
     bub.textContent=L;bub.hidden=false;nav.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));
     nav.querySelector(`[data-l="${CSS.escape(L)}"]`)?.classList.add("on");try{navigator.vibrate?.(8)}catch(e){}};
   const start=y=>{down=true;window.azDrag=true;last="";clearTimeout(hideT);go(y)};
   const up=()=>{if(!down)return;down=false;window.azDrag=false;
-    hideT=setTimeout(()=>{bub.hidden=true;nav.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));idxVis()},450)};
+    clearTimeout(hideT);hideT=setTimeout(()=>{hideBub();idxVis()},350)};
+  /* the big letter never lingers: it goes after a short time, and at once on any other touch or a normal scroll */
+  addEventListener("touchstart",e=>{if(nav.contains(e.target))return;if(down){down=false;window.azDrag=false}hideBub()},{passive:true,capture:true});
+  addEventListener("scroll",()=>{if(!down&&!bub.hidden)hideBub()},{passive:true});
   /* fingers: touch events with preventDefault, so iPhone Safari can't turn the slide into a page scroll and cancel it */
   nav.addEventListener("touchstart",e=>{e.preventDefault();start(e.touches[0].clientY)},{passive:false});
   addEventListener("touchmove",e=>{if(!down)return;e.preventDefault();go(e.touches[0].clientY)},{passive:false});
@@ -3083,7 +3088,7 @@ function render(){
   }
   if(ul.hidden||!rest.length)fillIndex(false);
   $("count").textContent=list.length+" leaflets";
-  $("ver").textContent="Shared list updated "+fmtDate(shared.updated)+". App version 39.";
+  $("ver").textContent="Shared list updated "+fmtDate(shared.updated)+". App version 40.";
 }
 function fill(id,arr,u){const e=$(id);e.innerHTML="";arr.forEach(i=>e.append(i.members?groupEl(i):rowEl(i,u)));e.hidden=!arr.length}
 
