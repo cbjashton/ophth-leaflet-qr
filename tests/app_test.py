@@ -122,6 +122,24 @@ async def main():
         check("Sliding down follows the finger, even drifting off the bar (C to S)", 0 <= top < 40, top)
         await pg.mouse.up(); await pg.wait_for_timeout(700)
         check("Big letter goes after letting go", await pg.locator("#azBubble").is_hidden())
+        # a real finger slide (touch events, as on iPhone) from C to the last letter, bar must stay up throughout
+        await pg.evaluate("document.getElementById('az-C').scrollIntoView()"); await pg.wait_for_timeout(200)
+        cdp = await pg.context.new_cdp_session(pg)
+        mid = lambda L: pg.evaluate(f"(()=>{{const r=document.querySelector('#azIdx [data-l={L}]').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}})()")
+        last = want[-1]; fx, fy = await mid("C"); _, ly = await mid(last)
+        await cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": fx, "y": fy}]})
+        seen, shown = [], True
+        for k in range(1, 25):
+            await cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": fx - (30 if k > 12 else 0), "y": fy + (ly - fy) * k / 24}]})
+            await pg.wait_for_timeout(30)
+            t, h = await pg.evaluate("[document.getElementById('azBubble').textContent, document.getElementById('azIdx').hidden]")
+            seen.append(t); shown = shown and not h
+        sy0 = await pg.evaluate("scrollY")
+        await cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); await pg.wait_for_timeout(100)
+        check("Finger slide runs through the letters to the end", seen[-1] == last and len(set(seen)) > 15, seen)
+        check("Letter bar stays on screen for the whole slide", shown)
+        check("The page doesn't drift after the finger lifts", await pg.evaluate("scrollY") == sy0)
+        check("No grey strip behind the letters while touching", await pg.evaluate("getComputedStyle(document.getElementById('azIdx')).backgroundColor") in ("rgba(0, 0, 0, 0)", "transparent"))
         nb = await pg.locator("#azIdx").bounding_box(); rb = await pg.locator("#list > li:not(.lh)").first.bounding_box()
         check("Letter bar doesn't overlap the leaflet cards", rb["x"] + rb["width"] <= nb["x"] + 2, (rb, nb))
         same = await pg.evaluate("(()=>{const a=document.querySelector('#list > li:not(.lh)'),y=scrollY;dispatchEvent(new Event('resize'));return a===document.querySelector('#list > li:not(.lh)')&&scrollY===y})()")
