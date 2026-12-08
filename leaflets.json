@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-20T18:00",
+ "updated": "2026-12-08T16:35",
  "reportForm": "https://docs.google.com/forms/d/e/1FAIpQLSdy74oCyTdTcrciLxiLcnBZl1DAJhVLKAdyo1Hg9S5BXrzHVA/viewform",
  "statsCode": "",
  "pilot": {
@@ -1561,16 +1561,19 @@
   ],
   "m-corneal-transplantation-pk": [
    "m-day-of-surgery-local-anaesthetic-or-light-sedation",
+   "m-day-of-surgery-ga-or-deep-sedation-morning",
+   "m-day-of-surgery-ga-or-deep-sedation-afternoon",
    "m-how-to-use-your-eye-drops"
   ],
   "m-corneal-transplantation-dalk": [
    "m-day-of-surgery-local-anaesthetic-or-light-sedation",
+   "m-day-of-surgery-ga-or-deep-sedation-morning",
+   "m-day-of-surgery-ga-or-deep-sedation-afternoon",
    "m-how-to-use-your-eye-drops"
   ],
   "m-corneal-transplantation-ek": [
    "m-day-of-surgery-local-anaesthetic-or-light-sedation",
-   "m-how-to-use-your-eye-drops",
-   "m-post-operative-posturing"
+   "m-how-to-use-your-eye-drops"
   ],
   "m-microbial-keratitis": [
    "m-how-to-use-your-eye-drops"
