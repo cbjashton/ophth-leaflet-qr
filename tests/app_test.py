@@ -150,6 +150,7 @@ async def main():
         await pg.evaluate("scrollBy(0,-200)"); await pg.mouse.up(); await pg.wait_for_timeout(100)
         await pg.evaluate("scrollBy(0,150)"); await pg.wait_for_timeout(100)
         check("Big letter goes at once when the page is scrolled normally", await pg.locator("#azBubble").is_hidden())
+        check("Pilot banner shows under the header", await pg.locator("#pilotBar").is_visible() and "pilot stage" in await pg.locator("#pilotTxt").inner_text())
         check("No grey strip behind the letters while touching", await pg.evaluate("getComputedStyle(document.getElementById('azIdx')).backgroundColor") in ("rgba(0, 0, 0, 0)", "transparent"))
         nb = await pg.locator("#azIdx").bounding_box(); rb = await pg.locator("#list > li:not(.lh)").first.bounding_box()
         check("Letter bar doesn't overlap the leaflet cards", rb["x"] + rb["width"] <= nb["x"] + 2, (rb, nb))
