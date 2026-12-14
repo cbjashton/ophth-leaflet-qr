@@ -39,6 +39,7 @@ header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .pilotbar .ptag{font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:var(--accent);color:var(--surface)}
 .pilotbar .pfb{font:inherit;font-size:.85rem;font-weight:700;color:var(--surface);background:var(--accent);border:0;border-radius:999px;padding:7px 14px;margin-top:2px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .pilotbar .pfb svg{width:16px;height:16px}
+.pilotbar .psu{background:none;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent);text-decoration:none}
 h1{font-size:1.55rem;margin:0;letter-spacing:-.01em;color:var(--accent)}
 .brand{display:flex;align-items:center;gap:11px;min-width:0}
 .logo{width:44px;height:44px;border-radius:11px;flex:none;box-shadow:0 1px 3px rgba(20,40,60,.18)}
@@ -297,7 +298,7 @@ a.b2{text-decoration:none;color:inherit;text-align:center}
 <div class="wrap">
   <header><div class="brand"><img class="logo" src="icon.svg" alt="" width="44" height="44"><div><h1>EyeLeaflets</h1><span class="count" id="count"></span><span class="netnote" id="offline" hidden title="The patient's phone needs signal or Wi-Fi to open the leaflet">Offline · codes still work</span></div></div><div class="hdright"><button class="sharebtn" id="shareBtn" aria-label="Share this app with a colleague"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>Share app</button>
     <div class="hdlinks"><button type="button" class="aabtn" id="aaBtn" aria-haspopup="dialog" aria-label="Text size">Aa</button><button type="button" class="suggest" id="suggest" hidden aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-4 3.5V16H4z"/></svg>Feedback</button></div></div></header>
-  <p class="pilotbar" id="pilotBar" hidden><span class="ptag">Pilot</span><span id="pilotTxt"></span><button type="button" class="pfb" id="pilotFb" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-4 3.5V16H4z"/></svg>Give feedback</button></p>
+  <p class="pilotbar" id="pilotBar" hidden><span class="ptag">Pilot</span><span id="pilotTxt"></span><button type="button" class="pfb" id="pilotFb" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-4 3.5V16H4z"/></svg>Give feedback</button><a class="pfb psu" id="pilotSu" target="_blank" rel="noopener" hidden>Sign up for updates</a></p>
   <div class="getapp" id="getApp" hidden>
     <img src="icon-192.png" alt="" width="40" height="40">
     <div class="gtxt"><b>Get the app</b><span>Add EyeLeaflets to your home screen</span></div>
@@ -796,7 +797,7 @@ function render(){
   }
   if(ul.hidden||!rest.length)fillIndex(false);
   $("count").textContent=list.length+" leaflets";
-  $("ver").textContent="Shared list updated "+fmtDate(shared.updated)+". App version 41.";
+  $("ver").textContent="Shared list updated "+fmtDate(shared.updated)+". App version 42.";
 }
 function fill(id,arr,u){const e=$(id);e.innerHTML="";arr.forEach(i=>e.append(i.members?groupEl(i):rowEl(i,u)));e.hidden=!arr.length}
 
@@ -999,8 +1000,10 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("vw").hidden){e.
 /* ---------- feedback: "reportForm" in leaflets.json is the feedback form's link; empty hides the link ---------- */
 function feedbackLinks(){$("suggest").hidden=!shared.reportForm;
   /* "pilotBanner" in leaflets.json: the pilot notice under the header; empty hides it */
-  const t=shared.pilotBanner||"";$("pilotBar").hidden=!t;$("pilotTxt").textContent=t;$("pilotFb").hidden=!shared.reportForm}
+  const t=shared.pilotBanner||"";$("pilotBar").hidden=!t;$("pilotTxt").textContent=t;$("pilotFb").hidden=!shared.reportForm;
+  const su=(shared.pilot||{}).surveyForm||"";$("pilotSu").hidden=!su;if(su)$("pilotSu").href=su}
 $("pilotFb").addEventListener("click",()=>$("suggest").click());
+$("pilotSu").addEventListener("click",()=>Pilot.ev("signup-form","banner"));
 
 /* ---------- pilot data: see pilot.js. Sends nothing unless "statsCode" is set in leaflets.json ---------- */
 function trackOpen(){Pilot.start(shared,render)}

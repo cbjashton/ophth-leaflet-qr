@@ -151,6 +151,13 @@ async def main():
         await pg.evaluate("scrollBy(0,150)"); await pg.wait_for_timeout(100)
         check("Big letter goes at once when the page is scrolled normally", await pg.locator("#azBubble").is_hidden())
         check("Pilot banner shows under the header", await pg.locator("#pilotBar").is_visible() and "pilot stage" in await pg.locator("#pilotTxt").inner_text())
+        su = await pg.locator("#pilotSu").get_attribute("href")
+        check("Banner sign-up button opens the sign-up form", await pg.locator("#pilotSu").is_visible() and su and "1FAIpQLSdVxO2AQvTikEg" in su, su)
+        fburls = await pg.evaluate("FB_DEFAULT.filter(o=>!o.action).map(o=>fbUrl(o))")
+        want_fb = ["Request a leaflet", "Report a leaflet problem", "Something isn't working", "General feedback or ideas"]
+        import urllib.parse as up
+        got = [up.parse_qs(up.urlparse(u).query).get("entry.649337013", [""])[0] for u in fburls]
+        check("Each feedback option opens the new form with that option ticked", got == want_fb and all("1FAIpQLSdIMElrDE05" in u for u in fburls), fburls)
         check("No grey strip behind the letters while touching", await pg.evaluate("getComputedStyle(document.getElementById('azIdx')).backgroundColor") in ("rgba(0, 0, 0, 0)", "transparent"))
         nb = await pg.locator("#azIdx").bounding_box(); rb = await pg.locator("#list > li:not(.lh)").first.bounding_box()
         check("Letter bar doesn't overlap the leaflet cards", rb["x"] + rb["width"] <= nb["x"] + 2, (rb, nb))
