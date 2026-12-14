@@ -165,14 +165,13 @@
   function check() {
     const role = picked("pRole"), areas = pickedAll("pArea").length, site = !(cfg.sites || []).length || picked("pSite");
     const em = (document.getElementById("pEmail") || {}).value || "", typed = em.trim().length > 0;
-    const emailOk = !needEmail() || EMAIL_RE.test(em.trim()), consent = !needEmail() || document.getElementById("pConsent").checked;
-    const ok = role && areas && site && emailOk && consent;
+    const emailOk = !needEmail() || EMAIL_RE.test(em.trim());
+    const ok = role && areas && site && emailOk;
     document.getElementById("pSave").disabled = !ok;
     const hint = document.getElementById("pNeed");
     if (hint) hint.textContent = ok ? "" : !emailOk ? (typed ? "Please use an NHS or trust email (ending nhs.net or nhs.uk)." : "Enter your NHS or trust email to continue.")
       : !role && !areas ? "Choose your role and at least one area to continue."
-      : !role ? "Choose your role to continue." : !areas ? "Choose at least one area to continue." : !site ? "Choose your site to continue."
-      : "Tick the box to agree to be contacted about the pilot.";
+      : !role ? "Choose your role to continue." : !areas ? "Choose at least one area to continue." : "Choose your site to continue.";
   }
   function openSheet() {
     const p = profile() || {};
@@ -182,11 +181,11 @@
     document.getElementById("pSiteWrap").hidden = !hasSites;
     if (hasSites) chips(document.getElementById("pSite"), cfg.sites, p.site, "Your site");
     const f = needEmail() ? "" : cfg.surveyForm; const a = document.getElementById("pSurvey"); a.hidden = !f; if (f) a.href = f;
-    ["pEmailWrap", "pConsentWrap", "pPriv"].forEach(id => { const x = document.getElementById(id); if (x) x.hidden = !needEmail() });
+    ["pEmailWrap", "pPriv"].forEach(id => { const x = document.getElementById(id); if (x) x.hidden = !needEmail() });
     if (needEmail()) {
       document.getElementById("pEmail").value = p.email || "";
-      document.getElementById("pConsent").checked = !!p.email;
       document.querySelector("#pilotSheet .plead").textContent = "We're running a pilot. Sign up once with your NHS or trust email, your role and where you work.";
+      document.getElementById("pSave").textContent = "Accept and continue";
     }
     const ph = document.getElementById("pPhone"); if (ph) ph.textContent = phone();
     document.getElementById("pClose").hidden = !complete(profile());
@@ -201,7 +200,7 @@
       const p = { role: picked("pRole"), areas: areaOrder(pickedAll("pArea")), site: picked("pSite") || "", at: stamp() };
       if (needEmail()) {
         p.email = document.getElementById("pEmail").value.trim().toLowerCase();
-        if (!EMAIL_RE.test(p.email) || !document.getElementById("pConsent").checked) return;
+        if (!EMAIL_RE.test(p.email)) return;
         if (!was || was.email !== p.email) { put("emailQ", { email: p.email }); }
       }
       if (!p.role || !p.areas.length) return;                    // Save stays disabled until all are chosen
@@ -212,7 +211,6 @@
     };
     document.getElementById("pClose").onclick = closeSheet;
     ["input", "change"].forEach(t => { const e = document.getElementById("pEmail"); if (e) e.addEventListener(t, check) });
-    const cb = document.getElementById("pConsent"); if (cb) cb.addEventListener("change", check);
     document.getElementById("pilotLink").onclick = e => { e.preventDefault(); openSheet() };
     addEventListener("online", () => { flush(); sendEmail() });
     document.addEventListener("visibilitychange", () => {

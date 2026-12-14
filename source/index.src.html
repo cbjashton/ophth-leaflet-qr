@@ -35,7 +35,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wrap{max-width:560px;margin:0 auto;padding-block:16px 104px;display:flex;flex-direction:column;gap:14px}
 header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.pilotbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:10px 0 0;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--accent) 9%,var(--surface));color:var(--accent);font-size:.85rem;line-height:1.35}
+.pilotbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:10px 0 0;padding:8px 12px;border-radius:12px;background:var(--bg);background:color-mix(in srgb,var(--accent) 9%,var(--surface));color:var(--accent);font-size:.85rem;line-height:1.35}
 .pilotbar .ptag{font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:var(--accent);color:var(--surface)}
 .pilotbar .pfb{font:inherit;font-size:.85rem;font-weight:700;color:var(--surface);background:var(--accent);border:0;border-radius:999px;padding:7px 14px;margin-top:2px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .pilotbar .pfb svg{width:16px;height:16px}
@@ -455,8 +455,7 @@ a.b2{text-decoration:none;color:inherit;text-align:center}
     <div><label class="pq" for="pRoleSel">Your role</label><select id="pRoleSel" class="psel"></select></div>
     <div><p class="pq" id="pAreaQ">Where you work <span class="pqs">Choose all that apply</span></p><div class="pchips" id="pArea" role="group" aria-labelledby="pAreaQ"></div></div>
     <div id="pSiteWrap" hidden><p class="pq">Your site</p><div class="pchips" id="pSite" role="group"></div></div>
-    <label class="pconsent" id="pConsentWrap" hidden><input type="checkbox" id="pConsent"><span>I'm happy to be contacted about the EyeLeaflets pilot</span></label>
-    <p class="pfine" id="pPriv" hidden>Your email goes only to the pilot team's sign-up list. It is never sent with the usage counts, which stay anonymous.</p>
+    <p class="pfine" id="pPriv" hidden>By continuing, you agree to receive occasional emails about the EyeLeaflets pilot. You can opt out at any time by replying to any of them. Your email goes only to the pilot team's sign-up list and is never sent with the usage counts, which stay anonymous.</p>
     <p class="pneed" id="pNeed" aria-live="polite"></p>
     <div class="pbar">
       <a id="pSurvey" target="_blank" rel="noopener" hidden>Add your NHS email for pilot updates (NHS form)</a>
@@ -725,7 +724,7 @@ function jumpTo(L){
 (()=>{const nav=$("azIdx"),bub=$("azBubble");let down=false,last="",hideT=null;
   /* the letter is worked out from the finger's height on the bar, as in Contacts: drifting sideways doesn't matter */
   const letterAtY=y=>{const kids=[...nav.children];if(!kids.length)return "";
-    const a=kids[0].getBoundingClientRect(),b=kids.at(-1).getBoundingClientRect();
+    const a=kids[0].getBoundingClientRect(),b=kids[kids.length-1].getBoundingClientRect();
     const k=Math.max(0,Math.min(kids.length-1,Math.floor((y-a.top)/((b.bottom-a.top)/kids.length))));return kids[k].dataset.l};
   const hideBub=()=>{clearTimeout(hideT);bub.hidden=true;nav.querySelectorAll(".on").forEach(x=>x.classList.remove("on"))};
   const go=y=>{const L=letterAtY(y);if(!L||L===last)return;last=L;jumpTo(L);
@@ -794,7 +793,7 @@ function render(){
   else{
     /* browsing a long list: split it by first letter, with a letter index down the side */
     const az=!words.length&&rest.length>12;let cur="",sec=[];
-    const close=()=>{if(sec.length){sec[0].classList.add("first");sec.at(-1).classList.add("last")}sec=[]};
+    const close=()=>{if(sec.length){sec[0].classList.add("first");sec[sec.length-1].classList.add("last")}sec=[]};
     rest.forEach(i=>{
       if(az){const L=letterOf(i.title);if(L!==cur){close();cur=L;const h=el("li","lh",L);h.id="az-"+L;h.setAttribute("role","presentation");ul.append(h)}}
       const r=i.members?groupEl(i):rowEl(i,false);ul.append(r);sec.push(r);
@@ -803,7 +802,7 @@ function render(){
   }
   if(ul.hidden||!rest.length)fillIndex(false);
   $("count").textContent=list.length+" leaflets";
-  $("ver").textContent="Shared list updated "+fmtDate(shared.updated)+". App version 43.";
+  $("ver").textContent="Shared list updated "+fmtDate(shared.updated)+". App version 44.";
 }
 function fill(id,arr,u){const e=$(id);e.innerHTML="";arr.forEach(i=>e.append(i.members?groupEl(i):rowEl(i,u)));e.hidden=!arr.length}
 
