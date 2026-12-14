@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-14T21:15",
+ "updated": "2026-12-14T21:30",
  "reportForm": "https://docs.google.com/forms/d/e/1FAIpQLSdIMElrDE05kznnaCEflIm_V_LOmklJUJItFV2mn4cTeTIU5Q/viewform",
  "feedbackEntry": "entry.649337013",
  "pilotBanner": "EyeLeaflets is in its pilot stage. Please tell us what works, what doesn't and which leaflets are missing, so we can improve it.",
- "statsCode": "",
+ "statsCode": "eyeleaflets",
  "pilot": {
   "roles": [
    {"group": "Doctors", "roles": ["Consultant", "Fellow", "Resident doctor (specialty training)", "Resident doctor (foundation)", "Specialty or associate specialist doctor (SAS)"]},
@@ -15,7 +15,7 @@
   "areas": ["Accident & Emergency", "Cornea & external eye", "Paediatrics", "Cataract", "Glaucoma", "Medical retina", "Vitreoretinal", "Oculoplastics", "Strabismus & neuro", "Uveitis", "Other"],
   "sites": [],
   "surveyForm": "https://docs.google.com/forms/d/e/1FAIpQLSdVxO2AQvTikEg-qMUgHvs9sV0DkeseqV0xzbkVBHV5aGiM7A/viewform",
-  "round": ""
+  "round": "pilot-2026-12"
  },
  "leaflets": [
   {

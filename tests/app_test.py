@@ -9,6 +9,7 @@ Recent, text size, welcome cards, offline start-up, the pilot staying silent whi
 and that nothing scrolls sideways. Prints PASS/FAIL per check and a total.
 """
 import asyncio, json, os, re, subprocess, sys, time
+import urllib.parse as up
 import cv2, numpy as np, zxingcpp
 from playwright.async_api import async_playwright
 
@@ -41,11 +42,17 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(**({"executable_path": EXE} if EXE else {}))
 
-        async def page(seen=True, **kw):
+        OFF = json.dumps({**DATA, "statsCode": ""})
+
+        async def page(seen=True, pilot=False, **kw):
             c = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
                                     service_workers=kw.pop("sw", "block"), **kw)
             if seen:
                 await c.add_init_script(SEEN)
+            # counts never leave the test: GoatCounter is answered here
+            await c.route("**/*goatcounter.com/**", lambda r: r.fulfill(status=200, body=""))
+            if not pilot:   # main checks run with the pilot switched off, as before
+                await c.route("**/leaflets.json*", lambda r: r.fulfill(status=200, body=OFF, content_type="application/json"))
             pg = await c.new_page()
             errs, gc = [], []
             pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -237,7 +244,31 @@ async def main():
             check(f"Nothing scrolls sideways at text size {['A','A+','A++'][s]}", not wide)
         await pg.click("#aaBtn"); await pg.locator("#aaSeg button").nth(0).click()
         check("No page errors", not errs, errs)
-        check("Pilot off: nothing sent to GoatCounter", not gc and not DATA.get("statsCode"), gc)
+        check("Pilot off: nothing sent to GoatCounter", not gc, gc)
+        await c.close()
+
+        # ---------- pilot switched on (the real leaflets.json) ----------
+        c, pg, errs, gc = await page(pilot=True)
+        code = DATA.get("statsCode", "")
+        if code:
+            check("Pilot: sign-up screen shows on first open", await pg.locator("#pilotSheet").is_visible())
+            check("Pilot: nothing sent before sign-up", not gc, gc)
+            em = await pg.locator("#pSurvey").get_attribute("href")
+            check("Pilot: sign-up screen has the NHS email form link", await pg.locator("#pSurvey").is_visible() and em == DATA["pilot"]["surveyForm"], em)
+            await pg.select_option("#pRoleSel", "Consultant")
+            await pg.locator("#pArea .pchip", has_text="Cornea").click()
+            await pg.locator("#pArea .pchip", has_text="Cataract").click()
+            await pg.click("#pSave"); await pg.wait_for_timeout(600)
+            check("Pilot: sign-up screen closes after saving", await pg.locator("#pilotSheet").is_hidden())
+            await pg.locator("#list li:not(.lh) .rowmain, #list li:not(.lh)").first.click(); await pg.wait_for_timeout(800)
+            hosts = {u.split("/")[2] for u in gc}
+            paths = [up.unquote(up.parse_qs(up.urlparse(u).query).get("p", [""])[0]) for u in gc]
+            check("Pilot: counts go to " + code + ".goatcounter.com", hosts == {code + ".goatcounter.com"}, hosts)
+            check("Pilot: sign-up, open and QR code counted with role and areas",
+                  any(x.startswith("signup/consultant/cornea") for x in paths) and any(x.startswith("open/consultant/") for x in paths)
+                  and any(x.startswith("code/consultant/cornea-and-external-eye+cataract/") for x in paths), paths)
+            check("Pilot: counts carry no email or search words", not any("@" in u for u in gc))
+            check("Pilot: no page errors", not errs, errs)
         await c.close()
 
         # ---------- welcome cards ----------
