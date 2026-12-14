@@ -266,6 +266,9 @@ a.b2{text-decoration:none;color:inherit;text-align:center}
 .psheet .pqs{font-weight:400;color:var(--muted);font-size:.85rem;margin-left:4px}
 .psheet .pneed{margin:0;color:var(--muted);font-size:.86rem;min-height:1.2em}
 .pchips{display:flex;flex-wrap:wrap;gap:8px}
+.psheet .pfine{margin:6px 0 0;color:var(--muted);font-size:.82rem}
+.psheet .pconsent{display:flex;flex-direction:row;gap:10px;align-items:flex-start;font-size:.92rem;font-weight:500;cursor:pointer}
+.psheet .pconsent input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--accent)}
 .psel{display:block;width:100%;font-size:1rem;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);min-height:48px}
 .psheet label.pq{display:block}
 .pchip{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:99px;padding:9px 14px;font-weight:600;font-size:.92rem;cursor:pointer;min-height:40px}
@@ -448,9 +451,12 @@ a.b2{text-decoration:none;color:inherit;text-align:center}
   <div class="pcard" role="dialog" aria-modal="true" aria-labelledby="pTitle">
     <h3 id="pTitle">Help us evaluate this app</h3>
     <p class="plead">We're running a pilot. Tell us your role and where you work, once, so we can see who finds the app useful.</p>
+    <div id="pEmailWrap" hidden><label class="pq" for="pEmail">Your NHS or trust email</label><input id="pEmail" class="psel" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="name@nhs.net"><p class="pfine">An nhs.net address, or your trust's address ending nhs.uk</p></div>
     <div><label class="pq" for="pRoleSel">Your role</label><select id="pRoleSel" class="psel"></select></div>
     <div><p class="pq" id="pAreaQ">Where you work <span class="pqs">Choose all that apply</span></p><div class="pchips" id="pArea" role="group" aria-labelledby="pAreaQ"></div></div>
     <div id="pSiteWrap" hidden><p class="pq">Your site</p><div class="pchips" id="pSite" role="group"></div></div>
+    <label class="pconsent" id="pConsentWrap" hidden><input type="checkbox" id="pConsent"><span>I'm happy to be contacted about the EyeLeaflets pilot</span></label>
+    <p class="pfine" id="pPriv" hidden>Your email goes only to the pilot team's sign-up list. It is never sent with the usage counts, which stay anonymous.</p>
     <p class="pneed" id="pNeed" aria-live="polite"></p>
     <div class="pbar">
       <a id="pSurvey" target="_blank" rel="noopener" hidden>Add your NHS email for pilot updates (NHS form)</a>
@@ -797,7 +803,7 @@ function render(){
   }
   if(ul.hidden||!rest.length)fillIndex(false);
   $("count").textContent=list.length+" leaflets";
-  $("ver").textContent="Shared list updated "+fmtDate(shared.updated)+". App version 42.";
+  $("ver").textContent="Shared list updated "+fmtDate(shared.updated)+". App version 43.";
 }
 function fill(id,arr,u){const e=$(id);e.innerHTML="";arr.forEach(i=>e.append(i.members?groupEl(i):rowEl(i,u)));e.hidden=!arr.length}
 
@@ -1001,7 +1007,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("vw").hidden){e.
 function feedbackLinks(){$("suggest").hidden=!shared.reportForm;
   /* "pilotBanner" in leaflets.json: the pilot notice under the header; empty hides it */
   const t=shared.pilotBanner||"";$("pilotBar").hidden=!t;$("pilotTxt").textContent=t;$("pilotFb").hidden=!shared.reportForm;
-  const su=(shared.pilot||{}).surveyForm||"";$("pilotSu").hidden=!su;if(su)$("pilotSu").href=su}
+  const su=(shared.pilot||{}).requireEmail?"":(shared.pilot||{}).surveyForm||"";$("pilotSu").hidden=!su;if(su)$("pilotSu").href=su}
 $("pilotFb").addEventListener("click",()=>$("suggest").click());
 $("pilotSu").addEventListener("click",()=>Pilot.ev("signup-form","banner"));
 

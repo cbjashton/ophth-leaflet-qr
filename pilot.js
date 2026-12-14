@@ -66,6 +66,21 @@
   }
   const areaPath = list => areaOrder(list).map(slug).join("+") || "unknown";
   const on = () => !!code;
+  /* "requireEmail" with "emailForm" in the pilot settings: sign-up needs an NHS or trust email, which is
+     sent straight to the sign-up Google Form. It is kept apart from the counts and never sent to GoatCounter. */
+  const EMAIL_RE = /^[^@\s]+@([a-z0-9-]+\.)*nhs\.(net|uk)$/i;
+  const needEmail = () => !!(cfg.requireEmail && cfg.emailForm && cfg.emailForm.action);
+  const complete = p => !!(p && p.role && (p.areas || []).length && (!needEmail() || p.email));
+  function sendEmail() {
+    const q = get("emailQ", null), f = cfg.emailForm;
+    if (!q || !f || !f.action || navigator.onLine === false) return;
+    const body = new URLSearchParams();
+    body.append(f.email, q.email);
+    if (f.consent) body.append(f.consent, f.consentValue || "Yes");
+    fetch(f.action, { method: "POST", mode: "no-cors", body, credentials: "omit", keepalive: true })
+      .then(() => { const now = get("emailQ", null); if (now && now.email === q.email) { try { localStorage.removeItem(P + "emailQ") } catch (e) {} } })
+      .catch(() => {});   // kept, tried again when back online or next opened
+  }
   function stamp() {
     const d = new Date();
     return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + " " + DAYS[d.getDay()];
@@ -149,11 +164,15 @@
   }
   function check() {
     const role = picked("pRole"), areas = pickedAll("pArea").length, site = !(cfg.sites || []).length || picked("pSite");
-    const ok = role && areas && site;
+    const em = (document.getElementById("pEmail") || {}).value || "", typed = em.trim().length > 0;
+    const emailOk = !needEmail() || EMAIL_RE.test(em.trim()), consent = !needEmail() || document.getElementById("pConsent").checked;
+    const ok = role && areas && site && emailOk && consent;
     document.getElementById("pSave").disabled = !ok;
     const hint = document.getElementById("pNeed");
-    if (hint) hint.textContent = ok ? "" : !role && !areas ? "Choose your role and at least one area to continue."
-      : !role ? "Choose your role to continue." : !areas ? "Choose at least one area to continue." : "Choose your site to continue.";
+    if (hint) hint.textContent = ok ? "" : !emailOk ? (typed ? "Please use an NHS or trust email (ending nhs.net or nhs.uk)." : "Enter your NHS or trust email to continue.")
+      : !role && !areas ? "Choose your role and at least one area to continue."
+      : !role ? "Choose your role to continue." : !areas ? "Choose at least one area to continue." : !site ? "Choose your site to continue."
+      : "Tick the box to agree to be contacted about the pilot.";
   }
   function openSheet() {
     const p = profile() || {};
@@ -162,9 +181,15 @@
     const hasSites = (cfg.sites || []).length;
     document.getElementById("pSiteWrap").hidden = !hasSites;
     if (hasSites) chips(document.getElementById("pSite"), cfg.sites, p.site, "Your site");
-    const f = cfg.surveyForm; const a = document.getElementById("pSurvey"); a.hidden = !f; if (f) a.href = f;
+    const f = needEmail() ? "" : cfg.surveyForm; const a = document.getElementById("pSurvey"); a.hidden = !f; if (f) a.href = f;
+    ["pEmailWrap", "pConsentWrap", "pPriv"].forEach(id => { const x = document.getElementById(id); if (x) x.hidden = !needEmail() });
+    if (needEmail()) {
+      document.getElementById("pEmail").value = p.email || "";
+      document.getElementById("pConsent").checked = !!p.email;
+      document.querySelector("#pilotSheet .plead").textContent = "We're running a pilot. Sign up once with your NHS or trust email, your role and where you work.";
+    }
     const ph = document.getElementById("pPhone"); if (ph) ph.textContent = phone();
-    document.getElementById("pClose").hidden = !profile();
+    document.getElementById("pClose").hidden = !complete(profile());
     document.getElementById("pilotSheet").hidden = false;
     check();
   }
@@ -174,15 +199,22 @@
     document.getElementById("pSave").onclick = () => {
       const was = profile();
       const p = { role: picked("pRole"), areas: areaOrder(pickedAll("pArea")), site: picked("pSite") || "", at: stamp() };
-      if (!p.role || !p.areas.length) return;                    // Save stays disabled until both are chosen
-      put("profile", p); closeSheet();
+      if (needEmail()) {
+        p.email = document.getElementById("pEmail").value.trim().toLowerCase();
+        if (!EMAIL_RE.test(p.email) || !document.getElementById("pConsent").checked) return;
+        if (!was || was.email !== p.email) { put("emailQ", { email: p.email }); }
+      }
+      if (!p.role || !p.areas.length) return;                    // Save stays disabled until all are chosen
+      put("profile", p); closeSheet(); sendEmail();
       if (!was || was.role !== p.role || areaPath(was.areas) !== areaPath(p.areas) || was.site !== p.site) ev("signup");
-      if (!was) opened();
+      if (!complete(was)) opened();
       onSignup && onSignup();
     };
     document.getElementById("pClose").onclick = closeSheet;
+    ["input", "change"].forEach(t => { const e = document.getElementById("pEmail"); if (e) e.addEventListener(t, check) });
+    const cb = document.getElementById("pConsent"); if (cb) cb.addEventListener("change", check);
     document.getElementById("pilotLink").onclick = e => { e.preventDefault(); openSheet() };
-    addEventListener("online", flush);
+    addEventListener("online", () => { flush(); sendEmail() });
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") hiddenAt = Date.now();
       else if (hiddenAt && Date.now() - hiddenAt > 15 * 60 * 1000) { hiddenAt = 0; if (profile()) ev("open") }
@@ -199,10 +231,10 @@
       if (code) newRound();
       if (!wired) { wire(); wired = true }
       document.getElementById("pilotLink").hidden = !code;
-      if (!code) return;
-      if (!profile()) { openSheet(); return }
+      if (!code) { closeSheet(); return }
+      if (!complete(profile())) { openSheet(); return }
       if (!was) opened();
-      flush();
+      flush(); sendEmail();
     },
     ev,
     on,

@@ -43,6 +43,7 @@ async def main():
         b = await p.chromium.launch(**({"executable_path": EXE} if EXE else {}))
 
         OFF = json.dumps({**DATA, "statsCode": ""})
+        posted = []
 
         async def page(seen=True, pilot=False, **kw):
             c = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
@@ -51,6 +52,7 @@ async def main():
                 await c.add_init_script(SEEN)
             # counts never leave the test: GoatCounter is answered here
             await c.route("**/*goatcounter.com/**", lambda r: r.fulfill(status=200, body=""))
+            await c.route("**/formResponse*", lambda r: (posted.append(r.request.post_data or ""), r.fulfill(status=200, body=""))[1])
             if not pilot:   # main checks run with the pilot switched off, as before
                 await c.route("**/leaflets.json*", lambda r: r.fulfill(status=200, body=OFF, content_type="application/json"))
             pg = await c.new_page()
@@ -158,8 +160,11 @@ async def main():
         await pg.evaluate("scrollBy(0,150)"); await pg.wait_for_timeout(100)
         check("Big letter goes at once when the page is scrolled normally", await pg.locator("#azBubble").is_hidden())
         check("Pilot banner shows under the header", await pg.locator("#pilotBar").is_visible() and "pilot stage" in await pg.locator("#pilotTxt").inner_text())
-        su = await pg.locator("#pilotSu").get_attribute("href")
-        check("Banner sign-up button opens the sign-up form", await pg.locator("#pilotSu").is_visible() and su and "1FAIpQLSdVxO2AQvTikEg" in su, su)
+        if DATA["pilot"].get("requireEmail"):
+            check("Banner has no separate sign-up button (email is part of sign-up)", await pg.locator("#pilotSu").is_hidden())
+        else:
+            su = await pg.locator("#pilotSu").get_attribute("href")
+            check("Banner sign-up button opens the sign-up form", await pg.locator("#pilotSu").is_visible() and su == DATA["pilot"]["surveyForm"], su)
         fburls = await pg.evaluate("FB_DEFAULT.filter(o=>!o.action).map(o=>fbUrl(o))")
         want_fb = ["Request a leaflet", "Report a leaflet problem", "Something isn't working", "General feedback or ideas"]
         import urllib.parse as up
@@ -253,12 +258,25 @@ async def main():
         if code:
             check("Pilot: sign-up screen shows on first open", await pg.locator("#pilotSheet").is_visible())
             check("Pilot: nothing sent before sign-up", not gc, gc)
-            em = await pg.locator("#pSurvey").get_attribute("href")
-            check("Pilot: sign-up screen has the NHS email form link", await pg.locator("#pSurvey").is_visible() and em == DATA["pilot"]["surveyForm"], em)
+            if DATA["pilot"].get("requireEmail"):
+                check("Pilot: sign-up screen asks for NHS email and consent", await pg.locator("#pEmail").is_visible() and await pg.locator("#pConsent").is_visible() and await pg.locator("#pSurvey").is_hidden())
             await pg.select_option("#pRoleSel", "Consultant")
             await pg.locator("#pArea .pchip", has_text="Cornea").click()
             await pg.locator("#pArea .pchip", has_text="Cataract").click()
+            if DATA["pilot"].get("requireEmail"):
+                check("Pilot: can't close sign-up without an email", await pg.locator("#pClose").is_hidden() and await pg.locator("#pSave").is_disabled())
+                await pg.fill("#pEmail", "someone@gmail.com"); await pg.check("#pConsent")
+                check("Pilot: a non-NHS email is refused", await pg.locator("#pSave").is_disabled() and "nhs" in (await pg.locator("#pNeed").inner_text()).lower())
+                await pg.fill("#pEmail", "A.Tester@moorfields.nhs.uk"); await pg.uncheck("#pConsent")
+                check("Pilot: consent tick is needed", await pg.locator("#pSave").is_disabled())
+                await pg.check("#pConsent")
+                check("Pilot: an NHS trust email is accepted", await pg.locator("#pSave").is_enabled())
             await pg.click("#pSave"); await pg.wait_for_timeout(600)
+            if DATA["pilot"].get("requireEmail"):
+                f = DATA["pilot"]["emailForm"]; body = up.parse_qs(posted[-1]) if posted else {}
+                check("Pilot: email sent once to the sign-up form, with consent", len(posted) == 1 and body.get(f["email"]) == ["a.tester@moorfields.nhs.uk"]
+                      and body.get(f["consent"]) == [f["consentValue"]], posted)
+                check("Pilot: banner's separate sign-up button is hidden", await pg.locator("#pilotSu").is_hidden())
             check("Pilot: sign-up screen closes after saving", await pg.locator("#pilotSheet").is_hidden())
             await pg.locator("#list li:not(.lh) .rowmain, #list li:not(.lh)").first.click(); await pg.wait_for_timeout(800)
             hosts = {u.split("/")[2] for u in gc}
@@ -267,7 +285,7 @@ async def main():
             check("Pilot: sign-up, open and QR code counted with role and areas",
                   any(x.startswith("signup/consultant/cornea") for x in paths) and any(x.startswith("open/consultant/") for x in paths)
                   and any(x.startswith("code/consultant/cornea-and-external-eye+cataract/") for x in paths), paths)
-            check("Pilot: counts carry no email or search words", not any("@" in u for u in gc))
+            check("Pilot: counts carry no email or search words", not any("@" in up.unquote(u) or "tester" in u.lower() for u in gc))
             check("Pilot: no page errors", not errs, errs)
         await c.close()
 

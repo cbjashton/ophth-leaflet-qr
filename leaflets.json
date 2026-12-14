@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T21:30",
+ "updated": "2026-12-14T21:45",
  "reportForm": "https://docs.google.com/forms/d/e/1FAIpQLSdIMElrDE05kznnaCEflIm_V_LOmklJUJItFV2mn4cTeTIU5Q/viewform",
  "feedbackEntry": "entry.649337013",
  "pilotBanner": "EyeLeaflets is in its pilot stage. Please tell us what works, what doesn't and which leaflets are missing, so we can improve it.",
@@ -15,6 +15,8 @@
   "areas": ["Accident & Emergency", "Cornea & external eye", "Paediatrics", "Cataract", "Glaucoma", "Medical retina", "Vitreoretinal", "Oculoplastics", "Strabismus & neuro", "Uveitis", "Other"],
   "sites": [],
   "surveyForm": "https://docs.google.com/forms/d/e/1FAIpQLSdVxO2AQvTikEg-qMUgHvs9sV0DkeseqV0xzbkVBHV5aGiM7A/viewform",
+  "requireEmail": true,
+  "emailForm": {"action": "https://docs.google.com/forms/d/e/1FAIpQLSdVxO2AQvTikEg-qMUgHvs9sV0DkeseqV0xzbkVBHV5aGiM7A/formResponse", "email": "entry.787280867", "consent": "entry.282477635", "consentValue": "I'm happy to be contacted about the EyeLeaflets pilot"},
   "round": "pilot-2026-12"
  },
  "leaflets": [
